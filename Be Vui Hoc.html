@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bé Vui Học</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: một cột giữa màn hình; màn chọn bé -> màn câu hỏi -> màn kết quả. Nút lớn, dễ chạm cho bé nhỏ. */
+:root{
+  --bg:#EAF4FB; --card:#FFFFFF; --fg:#1E2B3A; --muted:#5B6B7C; --line:#C9DCEB;
+  --sun:#FFC93C; --sun-fg:#3A2A00; --blue:#2F7BFF; --blue-fg:#FFFFFF;
+  --good:#2FB77A; --good-bg:#D8F5E6; --bad:#E8574F; --bad-bg:#FDE1DF;
+  --f-display:'Baloo 2','Nunito',system-ui,sans-serif; --f-body:'Nunito',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#122030; --card:#1B2E42; --fg:#EAF2FA; --muted:#9FB3C8; --line:#2D4660;
+  --sun:#FFC93C; --sun-fg:#3A2A00; --blue:#5B9BFF; --blue-fg:#08182B;
+  --good:#4CD59A; --good-bg:#164535; --bad:#FF7A72; --bad-bg:#4A2423; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#122030; --card:#1B2E42; --fg:#EAF2FA; --muted:#9FB3C8; --line:#2D4660;
+  --sun:#FFC93C; --sun-fg:#3A2A00; --blue:#5B9BFF; --blue-fg:#08182B;
+  --good:#4CD59A; --good-bg:#164535; --bad:#FF7A72; --bad-bg:#4A2423; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:18px;line-height:1.45;
+  padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-height:100vh}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-display);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,8vw,3.4rem)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.sub{color:var(--muted);margin:6px 0 0;font-weight:700}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.age{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:26px 20px;text-align:center;
+  display:flex;flex-direction:column;gap:6px;align-items:center;transition:transform .15s}
+.age:hover{transform:translateY(-3px)}
+.age .big{font-family:var(--f-display);font-weight:800;font-size:4rem;line-height:1}
+.age b{font-family:var(--f-display);font-size:1.7rem}
+.age span{color:var(--muted);font-weight:700}
+.age.a4{border-color:var(--sun)} .age.a7{border-color:var(--blue)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:800}
+.back{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:800}
+.prog{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+.qcard{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:22px;display:flex;gap:14px;align-items:center}
+.qcard h2{font-size:clamp(1.6rem,5.5vw,2.3rem);flex:1;min-width:0}
+.spk{flex:none;width:76px;height:76px;border-radius:50%;background:var(--sun);color:var(--sun-fg);font-size:2.2rem;
+  display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.spk:active{transform:translateY(3px);box-shadow:none}
+.opts{display:grid;gap:14px}
+.opts.pic{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opts.txt{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.opt{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;text-align:center;min-width:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800}
+.opt .em{font-size:clamp(3.6rem,17vw,5.5rem);line-height:1.05}
+.opt .lb{font-family:var(--f-display);font-size:1.45rem}
+.txt .opt{flex-direction:row;justify-content:flex-start;text-align:left;font-size:1.2rem;padding:16px 20px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.ok{background:var(--good-bg);border-color:var(--good)}
+.opt.no{background:var(--bad-bg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{min-height:2.6em;text-align:center;font-family:var(--f-display);font-weight:800;font-size:1.6rem}
+.fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.hint{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:12px 16px;color:var(--muted);font-weight:700}
+.next{align-self:center;background:var(--blue);color:var(--blue-fg);border-radius:999px;padding:14px 38px;font-family:var(--f-display);font-weight:800;font-size:1.5rem;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.res{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:28px;padding:30px 18px}
+.stars{font-size:2.6rem;letter-spacing:6px}
+.topics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.topics button{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:1rem}
+.topics button[aria-pressed="true"]{background:var(--blue);color:var(--blue-fg);border-color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+/* Câu hỏi bé 4 tuổi: [chủ đề, câu hỏi, [[emoji, chữ], ...], đáp án đúng] */
+const Q4=[
+["Động vật","Con nào kêu gâu gâu?",[["🐶","con chó"],["🐱","con mèo"],["🐮","con bò"]],0],
+["Động vật","Con nào kêu meo meo?",[["🐱","con mèo"],["🐸","con ếch"],["🐔","con gà"]],0],
+["Động vật","Con nào kêu ò ó o?",[["🐔","con gà trống"],["🦆","con vịt"],["🐷","con heo"]],0],
+["Động vật","Con nào biết bay?",[["🐦","con chim"],["🐘","con voi"],["🐟","con cá"]],0],
+["Động vật","Con nào sống dưới nước?",[["🐟","con cá"],["🐒","con khỉ"],["🐰","con thỏ"]],0],
+["Động vật","Con nào có cái vòi dài?",[["🐘","con voi"],["🐢","con rùa"],["🐶","con chó"]],0],
+["Động vật","Con nào thích ăn cà rốt?",[["🐰","con thỏ"],["🐯","con hổ"],["🐊","con cá sấu"]],0],
+["Động vật","Con nào có cái cổ rất dài?",[["🦒","hươu cao cổ"],["🐷","con heo"],["🐱","con mèo"]],0],
+["Màu sắc","Quả chuối có màu gì?",[["🟡","màu vàng"],["🔴","màu đỏ"],["🔵","màu xanh dương"]],0],
+["Màu sắc","Quả cà chua chín có màu gì?",[["🔴","màu đỏ"],["⚫","màu đen"],["🟡","màu vàng"]],0],
+["Màu sắc","Lá cây có màu gì?",[["🟢","màu xanh lá"],["🟣","màu tím"],["🟠","màu cam"]],0],
+["Màu sắc","Bầu trời ban ngày có màu gì?",[["🔵","màu xanh dương"],["🔴","màu đỏ"],["🟤","màu nâu"]],0],
+["Trái cây","Quả nào có màu cam?",[["🍊","quả cam"],["🍌","quả chuối"],["🍇","quả nho"]],0],
+["Trái cây","Quả nào là quả dưa hấu?",[["🍉","dưa hấu"],["🍎","quả táo"],["🍓","dâu tây"]],0],
+["Trái cây","Quả nào là quả dâu tây?",[["🍓","dâu tây"],["🍍","quả dứa"],["🍐","quả lê"]],0],
+["Cơ thể","Con dùng gì để nhìn?",[["👀","đôi mắt"],["👂","đôi tai"],["👃","cái mũi"]],0],
+["Cơ thể","Con dùng gì để nghe?",[["👂","đôi tai"],["👀","đôi mắt"],["👄","cái miệng"]],0],
+["Cơ thể","Con dùng gì để ngửi hoa?",[["👃","cái mũi"],["🦶","bàn chân"],["👂","đôi tai"]],0],
+["Cơ thể","Con dùng gì để ăn cơm?",[["👄","cái miệng"],["👂","đôi tai"],["👃","cái mũi"]],0],
+["Cơ thể","Con dùng gì để vỗ tay?",[["👏","hai bàn tay"],["🦶","hai bàn chân"],["👀","đôi mắt"]],0],
+["Đồ vật","Con dùng gì để đánh răng?",[["🪥","bàn chải"],["🥄","cái thìa"],["🧦","đôi tất"]],0],
+["Đồ vật","Con đội gì lên đầu?",[["🧢","cái mũ"],["🧦","đôi tất"],["👟","đôi giày"]],0],
+["Đồ vật","Con đi gì vào chân?",[["👟","đôi giày"],["🧢","cái mũ"],["🧤","đôi găng tay"]],0],
+["Đồ vật","Con dùng gì khi trời mưa?",[["☂️","cái ô"],["🕶️","kính râm"],["🧣","khăn quàng"]],0],
+["Phương tiện","Xe nào chạy trên đường ray?",[["🚆","tàu hỏa"],["✈️","máy bay"],["🚲","xe đạp"]],0],
+["Phương tiện","Cái nào bay trên bầu trời?",[["✈️","máy bay"],["🚗","ô tô"],["🚢","con tàu"]],0],
+["Phương tiện","Cái nào đi trên biển?",[["🚢","con tàu"],["🚌","xe buýt"],["🚲","xe đạp"]],0],
+["Thiên nhiên","Ban ngày trên trời có gì sáng?",[["☀️","mặt trời"],["🌙","mặt trăng"],["☔","cơn mưa"]],0],
+["Thiên nhiên","Ban đêm trên trời có gì?",[["🌙","mặt trăng"],["☀️","mặt trời"],["🌈","cầu vồng"]],0],
+["Số đếm","Có mấy quả táo? 🍎🍎🍎",[["3️⃣","ba quả"],["2️⃣","hai quả"],["5️⃣","năm quả"]],0],
+["Số đếm","Có mấy ngôi sao? ⭐⭐",[["2️⃣","hai ngôi sao"],["4️⃣","bốn ngôi sao"],["1️⃣","một ngôi sao"]],0],
+["Hình dạng","Hình nào là hình tròn?",[["⭕","hình tròn"],["🟥","hình vuông"],["🔺","hình tam giác"]],0],
+["Hình dạng","Hình nào là hình vuông?",[["🟦","hình vuông"],["⭕","hình tròn"],["⭐","hình ngôi sao"]],0]
+];
+</script>
+<script>
+/* Câu hỏi bé 7 tuổi: [chủ đề, câu hỏi, [đáp án, ...], đáp án đúng luôn đứng đầu, giải thích] */
+const Q7=[
+["Động vật","Loài vật nào là động vật có vú?",["Cá voi","Cá mập","Cá sấu","Con rùa"],0,"Cá voi thở bằng phổi và nuôi con bằng sữa nên là động vật có vú."],
+["Động vật","Con nhện có mấy chân?",["8 chân","6 chân","4 chân","10 chân"],0,"Nhện có 8 chân, còn côn trùng như kiến có 6 chân."],
+["Động vật","Con vật nào chạy nhanh nhất trên cạn?",["Báo săn","Sư tử","Con voi","Con ngựa vằn"],0,"Báo săn có thể chạy hơn 100 km một giờ trong một đoạn ngắn."],
+["Động vật","Sâu bướm lớn lên sẽ biến thành gì?",["Con bướm","Con ong","Con chuồn chuồn","Con kiến"],0,"Sâu bướm làm kén rồi hóa thành bướm."],
+["Cơ thể","Cơ quan nào bơm máu đi khắp cơ thể?",["Trái tim","Lá phổi","Cái dạ dày","Bộ não"],0,"Trái tim đập liên tục để đẩy máu đi nuôi cơ thể."],
+["Cơ thể","Chúng ta dùng cơ quan nào để thở?",["Lá phổi","Trái tim","Dạ dày","Xương sườn"],0,"Phổi hít oxy vào và thải khí cacbonic ra."],
+["Cơ thể","Người lớn có khoảng bao nhiêu cái răng?",["32 cái","20 cái","10 cái","50 cái"],0,"Người lớn có tối đa 32 răng, trẻ nhỏ có 20 răng sữa."],
+["Cơ thể","Thức ăn được tiêu hóa nhiều ở đâu?",["Dạ dày và ruột","Lá phổi","Trái tim","Đôi tai"],0,"Dạ dày và ruột giúp biến thức ăn thành chất nuôi cơ thể."],
+["Thiên nhiên","Nước đóng băng ở bao nhiêu độ C?",["0 độ C","50 độ C","100 độ C","20 độ C"],0,"Nước đóng thành đá khi lạnh tới 0 độ C."],
+["Thiên nhiên","Mưa được tạo ra từ đâu?",["Hơi nước tụ thành mây","Từ mặt trăng","Từ gió","Từ ánh nắng"],0,"Nước bay hơi lên cao, gặp lạnh thành mây rồi rơi xuống thành mưa."],
+["Thiên nhiên","Cây xanh cần gì để lớn lên?",["Nước và ánh sáng","Chỉ cần bóng tối","Kẹo và bánh","Chỉ cần gió"],0,"Cây dùng nước, ánh sáng và không khí để tự làm thức ăn."],
+["Thiên nhiên","Cầu vồng có bao nhiêu màu?",["7 màu","3 màu","5 màu","12 màu"],0,"Cầu vồng thường được kể là 7 màu: đỏ, cam, vàng, lục, lam, chàm, tím."],
+["Không gian","Hành tinh nào chúng ta đang sống?",["Trái Đất","Sao Hỏa","Sao Kim","Sao Mộc"],0,"Chúng ta sống trên Trái Đất."],
+["Không gian","Mặt trời là gì?",["Một ngôi sao","Một hành tinh","Một đám mây","Một mặt trăng"],0,"Mặt trời là ngôi sao gần Trái Đất nhất."],
+["Không gian","Trái Đất quay quanh gì?",["Mặt trời","Mặt trăng","Sao Hỏa","Đám mây"],0,"Trái Đất quay quanh Mặt trời một vòng hết một năm."],
+["Không gian","Hành tinh nào được gọi là Hành tinh Đỏ?",["Sao Hỏa","Sao Thủy","Sao Thổ","Trái Đất"],0,"Sao Hỏa có đất đá màu đỏ nên được gọi là Hành tinh Đỏ."],
+["Toán","5 + 7 bằng bao nhiêu?",["12","11","13","10"],0,"5 cộng 7 bằng 12."],
+["Toán","15 - 8 bằng bao nhiêu?",["7","6","8","9"],0,"15 trừ 8 còn 7."],
+["Toán","3 × 4 bằng bao nhiêu?",["12","7","10","14"],0,"3 nhóm, mỗi nhóm 4, tổng cộng là 12."],
+["Toán","Một tuần có mấy ngày?",["7 ngày","5 ngày","6 ngày","10 ngày"],0,"Một tuần có 7 ngày."],
+["Toán","Hình tam giác có mấy cạnh?",["3 cạnh","4 cạnh","5 cạnh","2 cạnh"],0,"Tam giác có 3 cạnh và 3 góc."],
+["Toán","Một năm có bao nhiêu tháng?",["12 tháng","10 tháng","11 tháng","13 tháng"],0,"Một năm có 12 tháng."],
+["Toán","Số nào lớn nhất?",["98","89","79","97"],0,"98 lớn hơn 97, 89 và 79."],
+["Tiếng Việt","Từ nào chỉ một con vật?",["Con trâu","Cái bàn","Quyển vở","Cây bút"],0,"Con trâu là tên một con vật."],
+["Tiếng Việt","Từ nào trái nghĩa với “cao”?",["Thấp","To","Dài","Nhanh"],0,"Cao và thấp là hai từ trái nghĩa."],
+["Tiếng Việt","Từ nào trái nghĩa với “nóng”?",["Lạnh","Ấm","Khô","Sáng"],0,"Nóng và lạnh là hai từ trái nghĩa."],
+["Tiếng Việt","Tiếng nào có dấu hỏi?",["Quả","Quà","Quá","Qua"],0,"“Quả” có dấu hỏi."],
+["Địa lý","Thủ đô của Việt Nam là thành phố nào?",["Hà Nội","Huế","Đà Nẵng","Cần Thơ"],0,"Hà Nội là thủ đô của nước Việt Nam."],
+["Địa lý","Quốc kỳ Việt Nam có hình gì ở giữa?",["Ngôi sao vàng","Mặt trăng","Bông hoa","Con rồng"],0,"Cờ đỏ sao vàng năm cánh."],
+["Địa lý","Biển có vị gì?",["Vị mặn","Vị ngọt","Vị chua","Vị cay"],0,"Nước biển chứa nhiều muối nên có vị mặn."],
+["Địa lý","Châu lục nào có Việt Nam?",["Châu Á","Châu Phi","Châu Âu","Châu Mỹ"],0,"Việt Nam nằm ở châu Á."],
+["Đời sống","Đèn giao thông màu nào nghĩa là dừng lại?",["Đỏ","Xanh","Vàng nhạt","Trắng"],0,"Đèn đỏ là dừng lại, đèn xanh là được đi."],
+["Đời sống","Trước khi ăn con nên làm gì?",["Rửa tay","Chạy nhảy","Đi ngủ","Xem ti vi"],0,"Rửa tay bằng xà phòng giúp diệt vi khuẩn."],
+["Đời sống","Khi đi xe máy hay xe đạp điện, con cần đội gì?",["Mũ bảo hiểm","Mũ len","Mũ lưỡi trai","Kính râm"],0,"Mũ bảo hiểm bảo vệ đầu khi xảy ra va chạm."],
+["Đời sống","Đồ nào nên bỏ vào thùng rác?",["Vỏ kẹo","Quyển truyện","Đồ chơi còn tốt","Cái cặp"],0,"Vỏ kẹo là rác, con hãy bỏ vào thùng rác nhé."],
+["Đời sống","Mùa nào ở miền Bắc nước ta lạnh nhất?",["Mùa đông","Mùa hè","Mùa thu","Mùa xuân"],0,"Mùa đông ở miền Bắc có những ngày rất lạnh."],
+["Khoa học","Vật nào hút được đinh sắt?",["Nam châm","Cục tẩy","Tờ giấy","Hòn đá"],0,"Nam châm hút các vật bằng sắt."],
+["Khoa học","Âm thanh truyền tới tai ta qua gì?",["Không khí","Ánh sáng","Màu sắc","Mùi hương"],0,"Âm thanh rung trong không khí rồi tới tai ta."],
+["Khoa học","Vật nào nổi trên mặt nước?",["Quả bóng nhựa","Hòn đá","Cái chìa khóa sắt","Đồng xu"],0,"Quả bóng nhựa nhẹ và rỗng nên nổi."]
+];
+</script>
+<script>
+const app=document.getElementById('app');
+const ROUND=10;
+let S={};
+const $=(h)=>{app.innerHTML=h};
+const shuffle=(a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=(s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* Giọng đọc */
+let voice=null;
+function pickVoice(){
+  try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^vi/i.test(x.lang))||null}catch(e){}
+}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+function say(t){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='vi-VN';u.rate=0.85;u.pitch=1.1;
+    if(voice)u.voice=voice;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function home(){
+  try{speechSynthesis.cancel()}catch(e){}
+  $(`<div><h1>Bé Vui Học</h1><p class="sub">Chọn bé nào đang chơi nhé!</p></div>
+  <div class="pick">
+    <button class="age a4" id="b4"><span class="big">4</span><b>Bé 4 tuổi</b><span>Có giọng đọc câu hỏi, chọn bằng hình</span></button>
+    <button class="age a7" id="b7"><span class="big">7</span><b>Bé 7 tuổi</b><span>Tự đọc câu hỏi, có giải thích đáp án</span></button>
+  </div>
+  <p class="hint">Mỗi lượt có ${ROUND} câu về nhiều chủ đề. Giọng đọc dùng giọng tiếng Việt có sẵn trên thiết bị. Nếu bé không nghe thấy tiếng, hãy bật loa và thử lại.</p>`);
+  document.getElementById('b4').onclick=()=>start(4);
+  document.getElementById('b7').onclick=()=>start(7);
+}
+
+function start(m){
+  pickVoice();
+  const src=m===4?Q4:Q7;
+  S={m,list:shuffle(src).slice(0,ROUND),i:0,score:0,tries:0};
+  show();
+}
+
+function show(){
+  const {m,list,i}=S;
+  const q=list[i];
+  S.done=false;S.tries=0;
+  let opts;
+  if(m===4){opts=shuffle(q[2].map((o,k)=>({em:o[0],lb:o[1],ok:k===q[3]})))}
+  else{opts=shuffle(q[2].map((o,k)=>({lb:o,ok:k===q[3]})))}
+  S.opts=opts;
+  const html=opts.map((o,k)=>m===4
+    ?`<button class="opt" data-k="${k}"><span class="em">${o.em}</span><span class="lb">${esc(o.lb)}</span></button>`
+    :`<button class="opt" data-k="${k}">${esc(o.lb)}</button>`).join('');
+  $(`<div class="bar"><button class="back" id="home">← Về đầu</button><span class="chip">${esc(q[0])} · ${i+1}/${list.length}</span></div>
+  <div class="prog"><i style="width:${(i/list.length)*100}%"></i></div>
+  <div class="qcard"><h2>${esc(q[1])}</h2>${m===4?'<button class="spk" id="spk" aria-label="Nghe câu hỏi">🔊</button>':''}</div>
+  <div class="opts ${m===4?'pic':'txt'}">${html}</div>
+  <div class="fb" id="fb"></div><div id="more" style="display:flex;flex-direction:column;gap:12px"></div>`);
+  document.getElementById('home').onclick=home;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k,b));
+  if(m===4){
+    document.getElementById('spk').onclick=()=>say(q[1]);
+    setTimeout(()=>say(q[1]),250);
+  }
+}
+
+function pick(k,btn){
+  if(S.done)return;
+  const {m,list,i,opts}=S;
+  const q=list[i];const o=opts[k];
+  const fb=document.getElementById('fb');
+  if(m===4)say(o.lb);
+  if(o.ok){
+    S.done=true;if(S.tries===0)S.score++;
+    btn.classList.add('ok');
+    fb.className='fb ok';fb.textContent='Giỏi quá! Đúng rồi!';
+    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+    if(m===4)setTimeout(()=>say('Giỏi quá! Đúng rồi!'),900);
+    nextBtn();
+    if(m===7)document.getElementById('more').insertAdjacentHTML('afterbegin',`<p class="hint">${esc(q[4])}</p>`);
+  }else{
+    S.tries++;
+    btn.classList.add('no');btn.disabled=true;
+    if(m===4){
+      fb.className='fb no';fb.textContent='Chưa đúng, con thử lại nhé!';
+      setTimeout(()=>say('Chưa đúng, con thử lại nhé!'),900);
+    }else{
+      S.done=true;
+      fb.className='fb no';fb.textContent='Chưa đúng rồi, xem đáp án nhé!';
+      document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(opts[j].ok)b.classList.add('ok')});
+      document.getElementById('more').insertAdjacentHTML('afterbegin',`<p class="hint">${esc(q[4])}</p>`);
+      nextBtn();
+    }
+  }
+}
+
+function nextBtn(){
+  const last=S.i===S.list.length-1;
+  const b=document.createElement('button');
+  b.className='next';b.textContent=last?'Xem kết quả':'Câu tiếp theo →';
+  b.onclick=()=>{if(last){result()}else{S.i++;show()}};
+  document.getElementById('more').appendChild(b);
+}
+
+function result(){
+  const {m,score,list}=S;const n=list.length;
+  const r=score/n;
+  const st=r>=0.8?3:r>=0.5?2:1;
+  const msg=r>=0.8?'Tuyệt vời! Con giỏi lắm!':r>=0.5?'Con làm tốt lắm!':'Cố gắng lên, con chơi lại nhé!';
+  $(`<div class="res"><h2>${msg}</h2>
+    <div class="stars" aria-label="${st} sao">${'⭐'.repeat(st)}</div>
+    <p class="sub">Con trả lời đúng ngay lần đầu ${score}/${n} câu</p>
+    <button class="next" id="again">Chơi lại</button>
+    <button class="back" id="home">Về trang đầu</button></div>`);
+  document.getElementById('again').onclick=()=>start(m);
+  document.getElementById('home').onclick=home;
+  if(m===4)setTimeout(()=>say(msg),300);
+}
+home();
+</script>
+</body>
+</html>
